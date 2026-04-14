@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Ball Game</title>
+
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;        /* Center horizontally */
+      align-items: center;
+      height: 100vh;
+      background: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      flex-direction: column;
+    }
+
+    #game {
+      position: relative;   
+      width: 300px;
+      height: 400px;
+      background: grey;
+      border: 2px solid white;
+      overflow: hidden;
+    }
+
+    #platform {
+      position: absolute;
+      bottom: 10px;
+      left: 100px;
+      width: 100px;
+      height: 10px;
+      background: green;
+    }
+
+    #ball {
+      position: absolute;
+      top: 0;
+      left: 140px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: red;
+    }
+
+    #score {
+      margin-top: 15px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body> 
+
+  <div id="game">   <!-- Container for the game -->
+    <div id="platform"></div> 
+    <div id="ball"></div>
+  </div>
+
+  <div id="score">Score: 0</div>
+
+  <script>
+    const platform = document.getElementById("platform");
+    const ball = document.getElementById("ball");
+    const scoreEl = document.getElementById("score");
+
+    let score = 0;
+    let ballSpeed = 4;
+
+    // Move platform with arrow keys
+    document.addEventListener("keydown", (e) => {
+      let left = parseInt(window.getComputedStyle(platform).getPropertyValue("left"));
+
+      if (e.key === "ArrowLeft" && left > 0) {
+        platform.style.left = left - 30 + "px";
+      }
+
+      if (e.key === "ArrowRight" && left < 200) {
+        platform.style.left = left + 30 + "px";
+      }
+    });
+
+    // Ball falling function
+    function dropBall() {
+      let ballTop = parseInt(window.getComputedStyle(ball).getPropertyValue("top"));
+      let ballLeft = parseInt(window.getComputedStyle(ball).getPropertyValue("left"));
+      let platformLeft = parseInt(window.getComputedStyle(platform).getPropertyValue("left"));
+
+      if (ballTop < 370) {
+        ball.style.top = ballTop + ballSpeed + "px";
+      } else {
+
+        // Collision detection
+        if (ballLeft + 20 > platformLeft && ballLeft < platformLeft + 100) {
+          score++;
+          scoreEl.textContent = "Score: " + score;
+        } else {
+          alert("Game Over! Final Score: " + score);
+          score = 0;
+          scoreEl.textContent = "Score: 0";
+        }
+
+        // Reset ball
+        ball.style.top = "0px";
+        ball.style.left = Math.floor(Math.random() * 280) + "px";
+      }
+
+      requestAnimationFrame(dropBall);
+    }
+
+    dropBall();
+  </script>
+
+</body>
+</html>
